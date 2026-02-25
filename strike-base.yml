@@ -35,10 +35,12 @@ script:
       file: $GAMEDIR/strike-base.conf
       content: |
         [dosbox]
-        memsize=16
+        memsize=64
 
         [cpu]
-        cycles=fixed 20000
+        core=auto
+        cputype=auto
+        cycles=max
 
         [autoexec]
         mount c StrikeBa
