@@ -1,0 +1,49 @@
+name: "Strike Base"
+game_slug: strike-base
+version: "Archive.org (1996)"
+slug: strike-base-archive
+runner: dosbox
+require-binaries: python3, xorriso
+
+script:
+  game:
+    main_file: strike-base.conf
+    working_dir: $GAMEDIR
+
+  files:
+  - game_zip: https://archive.org/download/msdos_Strike_Base_1996/Strike_Base_1996.zip
+
+  installer:
+  - extract:
+      file: game_zip
+      dst: $CACHE
+  - merge:
+      src: $CACHE
+      dst: $GAMEDIR
+  - execute:
+      command: |
+        python3 -c 'with open("$GAMEDIR/StrikeBa/cd/master.BIN", "rb") as f, open("$GAMEDIR/StrikeBa/cd/extracted.iso", "wb") as o:
+            while True:
+                s = f.read(2352)
+                if len(s) < 2352: break
+                o.write(s[24:2072])'
+  - execute:
+      command: mkdir -p "$GAMEDIR/StrikeBa/cd/contents" && xorriso -dev "$GAMEDIR/StrikeBa/cd/extracted.iso" -osirrox on -extract / "$GAMEDIR/StrikeBa/cd/contents"
+  - execute:
+      command: rm -f "$GAMEDIR/StrikeBa/cd/extracted.iso"
+  - write_file:
+      file: $GAMEDIR/strike-base.conf
+      content: |
+        [dosbox]
+        memsize=16
+
+        [cpu]
+        cycles=fixed 20000
+
+        [autoexec]
+        mount c StrikeBa
+        mount d StrikeBa/cd/contents
+        c:
+        cd STRIKE
+        strike.exe
+        exit
